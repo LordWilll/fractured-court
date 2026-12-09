@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Actually Agreed?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Styled to match William Neely's website (Wills Website/style.css): black, carmine and warm grays on white.
+   PICTURE the justice x Part grid of the chosen case, Parts short of five votes marked in carmine
+   COLOUR near-black ink, graded grays for joined, carmine for no majority; light only, like the main site
+   TYPE Libre Baskerville for titles and names, Source Sans 3 for text and labels, IBM Plex Mono for citations and counts
+   LAYOUT title and figures across the top, the grid full width under the case picker, joinder lines beside it; stacks below 760px */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--soft:#2b2b2b;--mute:#4a4a4a;--faint:#8a8a87;--rule:#e3e2de;--wash:#f4f3f0;--slate:#5c5c59;--slate2:#c4c3bf;--red:#960018;--redk:#6e0012;--redw:#f8e6e9;--gold:#b0afab;
+  --serif:"Libre Baskerville",Georgia,"Times New Roman",serif;--sans:"Source Sans 3","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono","Courier New",monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--soft);font:17px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.15;margin:0 0 12px;text-wrap:balance;max-width:17em}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.2;margin:0 0 10px;text-wrap:balance}
+h3{font-size:20px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--red);text-decoration-thickness:1px;text-underline-offset:3px}a:hover{color:var(--redk)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.rule{border-top:1px solid var(--rule)}
+.thick{border-top:3px double var(--ink)}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule);border-top:4px solid var(--red)}
+nav .wrap{display:flex;gap:4px 26px;flex-wrap:wrap;padding:12px max(5vw,16px);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+nav a:hover,nav a:focus-visible{color:var(--red);border-color:var(--red);outline:none}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:3px double var(--ink)}
+.fig1{padding:10px 12px 0 0}
+.fig1 b{display:block;font:700 clamp(30px,3.6vw,44px)/1 var(--serif);color:var(--ink)}
+.fig1 b.red{color:var(--red)}
+.fig1 span{font-size:13px;color:var(--mute);display:block;margin-top:6px}
+.picker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:28px 0 14px}
+.picker label{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--red)}
+.picker select{width:min(100%,340px)}
+.samples{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 18px}
+#chips{display:flex;flex-wrap:wrap;gap:6px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+input[type=search]{font:16px var(--sans);padding:10px 12px;border:1px solid var(--rule);border-radius:2px;background:var(--bg);color:var(--ink);width:min(100%,340px);min-height:44px}
+input[type=search]:hover,select:hover{border-color:var(--ink)}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.chip{font:600 13px var(--sans);letter-spacing:.06em;min-height:44px;padding:8px 14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:2px;transition:background .2s,border-color .2s,color .2s}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]:hover{background:var(--red);border-color:var(--red)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.case{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:28px;align-items:start}
+.casehead{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin-bottom:10px}
+.casehead h2{margin:0}
+.badge{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border:1px solid currentColor;white-space:nowrap}
+.badge.ok{color:var(--mute)}.badge.no{color:var(--red)}.badge.nc{color:var(--mute)}
+.gridwrap{overflow-x:auto;border-top:3px double var(--ink)}
+table.jx{border-collapse:collapse;font-size:14px;width:100%}
+.jx th,.jx td{padding:0;text-align:center;border-bottom:1px solid var(--rule)}
+.jx th.n{text-align:left;padding:8px 14px 8px 0;font:400 15px var(--serif);white-space:nowrap;position:sticky;left:0;background:var(--bg)}
+.jx thead th{font-weight:600;padding:10px 2px 6px;white-space:nowrap;font-size:13px}
+.jx thead th.short{color:var(--red)}
+#cCite{font:13px var(--mono);color:var(--faint)}
+.jx thead .lab th{font-weight:400;color:var(--mute);font-size:12px;padding:0 2px 8px}
+.jx td div{height:34px;margin:3px;display:grid;place-items:center;font-size:12px;font-weight:600}
+.c-A{background:var(--ink);color:var(--bg)}
+.c-J{background:var(--slate);color:#fff}
+.c-m{background:var(--slate2)}
+.c-i{background:repeating-linear-gradient(135deg,var(--slate2) 0 3px,transparent 3px 7px);outline:1px solid var(--slate2);outline-offset:-1px}
+.jx td.short div:not([class]){background:var(--redw)}
+.jx tfoot td{font-family:var(--mono);font-weight:500;padding:8px 2px;font-size:13px;font-variant-numeric:tabular-nums}
+.jx tfoot td.short{color:var(--red)}
+.jx tfoot th{text-align:left;font-weight:400;color:var(--mute);font-size:13px;position:sticky;left:0;background:var(--bg)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:12px}
+.key i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
+.key .sw-r{background:var(--redw);outline:1px solid var(--red)}
+.ops{font-size:14px}
+.ops li{list-style:none;padding:10px 0;border-bottom:1px solid var(--rule)}
+.ops ul{padding:0;margin:0}
+.ops b{font-weight:600}
+.ops q{display:block;margin-top:4px;color:var(--mute);font:italic 14px/1.45 var(--serif);quotes:none}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+.bars .row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule)}
+.bars .lab{font-size:14px;line-height:1.3}
+.bars .lab small{display:block;color:var(--mute);font-size:13px}
+.track{position:relative;height:26px}
+.track .b1,.track .b2{position:absolute;left:0;height:11px}
+.track .b1{top:1px;background:var(--op)}
+.track .b2{top:14px;background:transparent;border:2px solid var(--op);height:11px}
+.num{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+.dots .row{display:grid;grid-template-columns:3.6em minmax(0,1fr) 3em;gap:10px;align-items:center;height:30px;border-bottom:1px solid var(--rule)}
+.dots .row.thin{opacity:.45}
+.dline{position:relative;height:100%;background:linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
+.dline i{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--op);border:2px solid var(--bg)}
+.scale{display:grid;grid-template-columns:3.6em minmax(0,1fr) 3em;gap:10px;font-size:12px;color:var(--mute)}
+.scale div{display:flex;justify-content:space-between}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:8px 0 12px}
+.legend i.sw{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--op);margin-right:6px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+.t th{font-weight:700;text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);padding:8px 8px 8px 0;border-bottom:1px solid var(--ink);white-space:nowrap}
+.t td{padding:8px 8px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.t td.r{font-family:var(--mono);font-size:13px}
+.t td.r,.t th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t tbody tr{cursor:pointer}
+.t tbody tr:hover td{background:var(--wash)}
+.t .nm{font-family:var(--serif);font-size:15px}
+.rbar{position:relative;height:14px;min-width:90px;background:var(--wash)}
+.rbar span{position:absolute;inset:0 auto 0 0;background:var(--red)}
+.rbar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.morebtn{margin-top:12px}
+select{font:15px var(--sans);min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:2px;background:var(--bg);color:var(--ink)}
+.picker label:has(input[type=checkbox]){display:flex;align-items:center;gap:6px;min-height:44px;color:var(--ink);font-size:14px;font-weight:400;letter-spacing:0;text-transform:none}
+input[type=checkbox]{accent-color:var(--red)}
+.sortable th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit;min-height:28px}
+.sortable th button::after{content:"";display:inline-block;width:1em;color:var(--red)}
+.sortable th[aria-sort=ascending] button::after{content:" ▲"}
+.sortable th[aria-sort=descending] button::after{content:" ▼"}
+.mj{font-size:13px;white-space:nowrap}
+.mj i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:0}
+.mj-none i{background:var(--red)}.mj-split i{background:linear-gradient(90deg,var(--red) 50%,var(--slate) 50%)}.mj-all i{background:var(--slate)}.mj-na i{outline:1px dashed var(--mute);outline-offset:-1px}
+.ds td div{min-height:58px;margin:3px;padding:6px 8px;text-align:left;font-size:13px;line-height:1.3;display:block}
+.ds td .s-yes{background:var(--slate);color:#fff}
+.ds td .s-no{background:var(--red);color:#fff}
+.ds td .s-qualified_no{background:repeating-linear-gradient(135deg,var(--redw) 0 4px,transparent 4px 8px);outline:1px solid var(--red);outline-offset:-1px}
+.ds td .s-not_reached{color:var(--mute)}
+.ds td .s-other{outline:1px solid var(--ink);outline-offset:-1px}
+.ds td .s-dismiss,.ds td .s-affirm,.ds td .s-either{background:var(--wash)}
+.ds td .s-reverse{background:var(--slate);color:#fff}
+.ds td small{display:block;opacity:.8;font-size:12px;margin-top:2px}
+.ds thead th{text-align:left;font-weight:600;font-size:13px;padding:8px 4px;vertical-align:bottom;min-width:9.5em}
+.ds .dis th.n{color:var(--mute)}
+.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:22px 0 6px}
+.tally b{font:700 40px/1 var(--serif);color:var(--ink);display:block}
+.dec{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid var(--ink);margin-top:10px}
+.dec div{flex:1;background:var(--slate);position:relative}
+.dec-l{display:flex;gap:3px;font-size:12px;color:var(--mute)}
+.dec-l span{flex:1;text-align:center;overflow:hidden}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:18px;margin:14px 0}
+.kv b{font:700 28px/1.05 var(--serif);color:var(--ink);display:block}
+.kv span{font-size:13px;color:var(--mute)}
+footer{font-size:13px;color:var(--mute)}
+h2 + p.mute,.mute{color:var(--mute)}
+.loading{color:var(--mute);font-size:14px}
+@media(max-width:900px){.case{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.tally{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav .wrap{flex-wrap:nowrap;white-space:nowrap;gap:20px;font-size:12px;scrollbar-width:none}nav a{flex:none}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.fig1 b{font-size:28px}.jx td div{height:28px;margin:2px}.bars .row{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3em}table.t{font-size:13px}.hide-s{display:none}.ds td div{min-height:44px;font-size:12px}}
+@media(prefers-reduced-motion:no-preference){.jx td div{transition:background-color .25s}}
+/* Embedded in another page (WordPress iframe): the host page scrolls, so no inner scrollbar and no sticky nav */
+html.embed,html.embed body{overflow:hidden}html.embed nav{position:static}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><div class="wrap scroll">
+<a href="#matrix">Who joined what</a><a href="#governs">Which opinion governs</a><a href="#leaderboard"><i>Marks</i> confusion</a><a href="#all-cases">All cases</a><a href="#dred-scott"><i>Dred Scott</i></a><a href="#method">Method</a>
+</div></nav>
+
+<header class="band" id="matrix"><div class="wrap">
+<div class="top">
+<div>
+<h1>In <span id="hNo">most</span> fractured Supreme Court decisions since 1940, no Part of the lead opinion had five votes</h1>
+<p class="mute">Who actually agreed? A justice-by-Part map of every plurality decision in CourtListener’s bulk data, with what lower courts did with them.</p>
+</div>
+<div class="figs" aria-label="Key figures">
+<div class="fig1"><b id="fCases">–</b><span>fractured cases parsed, 1940 on</span></div>
+<div class="fig1"><b id="fNone" class="red">–</b><span>no Part with a majority</span></div>
+<div class="fig1"><b id="fSplit">–</b><span>some Parts did, some didn’t</span></div>
+</div>
+</div>
+
+<div class="picker" role="search">
+<label for="q">Case</label>
+<input id="q" type="search" list="caselist" placeholder="Search by name, cite or year" autocomplete="off">
+<datalist id="caselist"></datalist>
+<label for="pickAll" class="vh">All cases, A to Z</label>
+<select id="pickAll"><option value="">All cases, A–Z…</option></select>
+</div>
+<div class="samples">
+<span class="small mute">Sample cases</span>
+<div id="chips">
+<button class="chip" type="button" data-id="1991-117" aria-pressed="false">Casey</button>
+<button class="chip" type="button" data-id="2005-069" aria-pressed="false">Rapanos</button>
+<button class="chip" type="button" data-id="1977-147" aria-pressed="false">Bakke</button>
+<button class="chip" type="button" data-id="2010-078" aria-pressed="false">Freeman</button>
+<button class="chip" type="button" data-id="2003-087" aria-pressed="false">Seibert</button>
+<button class="chip" type="button" data-id="2019-040" aria-pressed="false">June Medical</button>
+<button class="chip" type="button" data-id="2011-077" aria-pressed="false">NFIB</button>
+<button class="chip" type="button" data-id="2004-014" aria-pressed="false">Booker</button>
+</div>
+</div>
+
+<div class="case">
+<div>
+<div class="casehead"><h2 id="cName">Loading cases…</h2><span id="cCite" class="mute"></span><span id="cCheck"></span></div>
+<div class="gridwrap"><table class="jx" id="grid"><tbody><tr><td class="loading">Reading the joinder records…</td></tr></tbody></table></div>
+<div class="key">
+<span><i class="c-A"></i>wrote</span><span><i class="c-J"></i>joined (stated)</span><span><i class="c-m"></i>joined (implied: wrote nothing apart)</span><span><i class="c-i"></i>joined (says so in own opinion)</span><span><i class="sw-r"></i>Part short of a majority</span>
+</div>
+<p class="small mute" id="gNote" style="margin-top:10px"></p>
+<p class="small" style="margin-top:8px"><b>A Part is not a holding.</b> Justices join opinions Part by Part, so the Part is the unit this grid can count. A rule of law can still have five votes with no majority Part: four justices join a plurality’s reasoning and a fifth reaches the same rule in a concurrence. A majority Part, in turn, can hold background or dicta. Which rule governs is a matter of reading the opinions; the citation figures below show how later courts have read them.</p>
+</div>
+<aside class="ops" aria-label="Opinions and source lines">
+<h3>The opinions, as the Reporter lists them</h3>
+<p class="small mute" id="srcNote"></p>
+<ul id="opList"></ul>
+</aside>
+</div>
+</div></header>
+
+<section class="band rule" id="governs"><div class="wrap">
+<h2 id="gTitle">Which opinion do later courts rely on?</h2>
+<p class="mute" id="gSub">Share of later citing opinions that rely on each opinion, read from the citing text: a parenthetical such as “(Kennedy, J., concurring)” or a page cite inside that opinion’s pages.</p>
+<div class="cols">
+<div>
+<h3>Nationwide</h3>
+<div class="legend"><span><i class="sw" style="--op:var(--ink);border-radius:0"></i>all citing opinions</span><span><i class="sw" style="--op:transparent;border:2px solid var(--ink);border-radius:0"></i>only those discussing <i>Marks</i> nearby</span></div>
+<div class="bars" id="gBars"></div>
+</div>
+<div>
+<h3>By federal circuit</h3>
+<div class="legend" id="gLeg"></div>
+<div class="dots" id="gDots"></div>
+<div class="scale"><span></span><div><span>0%</span><span>50%</span><span>100%</span></div><span></span></div>
+<p class="small mute" style="margin-top:8px">Faded rows have fewer than 20 citing opinions. Shares can add to more than 100%: one opinion may rely on several.</p>
+</div>
+</div>
+<h3 style="margin-top:34px">Where circuits part ways</h3>
+<p class="mute">Cases where two circuits’ reliance on the strongest rival to the lead opinion differs by more than chance allows (Bonferroni-corrected 95% intervals, at least 20 citing opinions each). A citation pattern, not proof of what a circuit holds.</p>
+<div class="scroll"><table class="t" id="flags"><thead><tr><th>Case</th><th>Rival opinion</th><th class="r">Lowest circuit</th><th class="r">Highest circuit</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band rule" id="leaderboard"><div class="wrap">
+<h2>Where courts reach for <i>Marks</i></h2>
+<p class="mute">Share of a case’s citing opinions that mention <i>Marks v. United States</i> or “narrowest grounds” within a few sentences of citing it. Ranked by the lower bound of a 95% interval, so a handful of citations can’t top the list. In a hand check of 30 hits, 26 were about the cited case.</p>
+<div class="scroll"><table class="t" id="lb"><thead><tr><th class="r">#</th><th>Case</th><th class="r hide-s">Citing opinions</th><th class="r">With <i>Marks</i></th><th style="min-width:110px">Rate <span class="mute">(tick: lower bound)</span></th><th class="r hide-s">To non-lead opinions</th></tr></thead><tbody></tbody></table></div>
+<button class="chip morebtn" id="lbMore" type="button">Show all 40</button>
+</div></section>
+
+<section class="band rule" id="all-cases"><div class="wrap">
+<h2>Every fractured case</h2>
+<p class="mute">All <span id="acTotal">–</span> cases with a parsed opinion record. Click a column heading to sort, a row to open its grid. “Majority” is whether the lead opinion’s Parts carried a majority of the justices sitting; <i>Marks</i> rank is the case’s place on the list above.</p>
+<div class="picker" style="margin:14px 0">
+<label for="acQ">Filter</label>
+<input id="acQ" type="search" placeholder="Name, cite or year" autocomplete="off">
+<label for="acMaj">Majority</label>
+<select id="acMaj"><option value="">Any</option><option value="none">No Part</option><option value="split">Some Parts</option><option value="all">Every Part</option><option value="na">No grid</option></select>
+<label><input type="checkbox" id="acDiff"> differs from SCDB only</label>
+</div>
+<p class="small mute" id="acCount" aria-live="polite"></p>
+<div class="scroll"><table class="t sortable" id="ac"><thead><tr>
+<th><button type="button" data-k="name">Case</button></th>
+<th class="r"><button type="button" data-k="year">Year</button></th>
+<th><button type="button" data-k="maj">Majority</button></th>
+<th class="r hide-s"><button type="button" data-k="ops">Opinions</button></th>
+<th class="r hide-s"><button type="button" data-k="parts">Parts</button></th>
+<th class="r"><button type="button" data-k="n">Citing opinions</button></th>
+<th class="r"><button type="button" data-k="rank"><i>Marks</i> rank</button></th>
+<th class="hide-s"><button type="button" data-k="check">SCDB</button></th>
+</tr></thead><tbody></tbody></table></div>
+<button class="chip morebtn" id="acMore" type="button"></button>
+</div></section>
+
+<section class="band rule" id="dred-scott"><div class="wrap">
+<h2><i>Dred Scott v. Sandford</i> (1857): nine opinions, one clear majority</h2>
+<p>Every justice wrote. Six declared the Missouri Compromise unconstitutional, as Justice Wayne counted (60 U.S. at 455), each for his own reasons. The infamous citizenship holding has three unqualified votes. The official judgment dismissed the case for want of jurisdiction, which left the dissents asking what authority the Court had to decide anything else.</p>
+<p class="small mute">Hand-coded from the opinions, not parsed. Each cell cites the U.S. Reports pages; every quoted phrase was checked against its page.</p>
+<div class="tally" id="dsTally"></div>
+<div class="scroll"><table class="jx ds" id="ds"></table></div>
+<div class="key" id="dsKey"></div>
+<p style="margin-top:20px">Under <i>Marks</i> the holding would be the narrowest ground shared by the majority. Nelson’s ground, that Missouri law decides Scott’s status, is the narrowest route to the result, and Grier and Campbell share it. But it says nothing about citizenship or the territories, where the votes are thinnest. The citizenship clause of the Fourteenth Amendment (1868) later overruled the citizenship holding. The question of what the Court held remains a reconstruction.</p>
+</div></section>
+
+<section class="band rule" id="method"><div class="wrap">
+<h2>How the map was made, and where it stops</h2>
+<div class="cols">
+<div>
+<p><b>Finding the cases.</b> A Supreme Court case counts as fractured if its text says a justice “announced the judgment of the Court”, if the lead opinion is the opinion of the Court only “with respect to Parts …”, if CourtListener types an opinion as a plurality, or if the Supreme Court Database codes the decision as a “judgment of the Court”. The rules overlap.</p>
+<div class="kv" id="rules"></div>
+<div class="dec" id="dec" aria-label="Fractured cases by decade"></div>
+<div class="dec-l" id="decl"></div>
+</div>
+<div>
+<p><b>Parsing who joined what.</b> The joinder block in the syllabus is read first, then each opinion’s opening line (“Justice Stevens, with whom Justice Souter joins, dissenting”), then “I join Parts I and II” in the body. Scopes such as “all but Part IV” are expanded against the Part headings found in the lead opinion. Checked against the Supreme Court Database for 1940 on:</p>
+<div class="kv" id="val"></div>
+<p><b>Where automation stops.</b> Before 1940 most cases are one combined document without a joinder block: they are listed here but not validated. Five cases have two lead opinions (as in <i>Booker</i>), so their Part detail comes only from the joinder text. “Implied” joins assume that a justice who wrote nothing apart joined the Court’s opinion.</p>
+<p><b>Parts, not propositions.</b> The grid counts signatures on sections of text, not agreement on rules of law. Pulling individual propositions out of nine opinions and matching them takes a lawyer’s reading, which would not meet this project’s precision standard at scale; <i>Dred Scott</i> above was coded that way, by hand and question by question, to show what that reading looks like. So “no Part with a majority” means no section of the lead opinion drew five signatures, not that no rule commanded five votes.</p>
+<p><b>Attributing citations.</b> CourtListener links almost every citation to the lead opinion, so each citation was re-read: a parenthetical naming an opinion wins; otherwise a U.S. Reports page cite is placed in the opinion whose pages contain it, only in cases where every opinion’s pages were located. Where a citation has both, they agree 98% of the time.</p>
+</div>
+</div>
+<footer class="rule" style="margin-top:28px;padding-top:16px">
+<p>Data: <a href="https://www.courtlistener.com/">CourtListener</a> bulk data from Free Law Project (snapshot 2026-09-30); justice votes from the <a href="http://scdb.wustl.edu/">Supreme Court Database</a> (Washington University in St. Louis). This page reports citation patterns, not holdings: it shows who agreed to what and how courts cite it, and leaves the <i>Marks</i> holding to lawyers and judges.</p>
+</footer>
+</div></section>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+// Embed mode: when a host page (the WordPress snippet) answers our hello, report this page's height so the
+// frame can grow to fit, and ask the host to scroll (a cross-origin frame cannot scroll its parent itself).
+// Framed without such a host (e.g. an artifact viewer), the page behaves as a normal standalone page.
+let EMBED = false;
+const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+function goTo(el) {
+  if (!el) return;
+  if (EMBED) parent.postMessage({wnaScroll: Math.round(el.getBoundingClientRect().top + scrollY)}, '*');
+  else el.scrollIntoView({behavior: smooth()});
+}
+if (window.parent !== window) {
+  addEventListener('message', e => {
+    if (e.source !== parent || !e.data || !e.data.wnaHost || EMBED) return;
+    EMBED = true;
+    document.documentElement.classList.add('embed');
+    let last = 0;
+    const send = () => { const h = Math.ceil(document.documentElement.scrollHeight); if (h !== last) { last = h; parent.postMessage({wnaHeight: h}, '*'); } };
+    // several triggers: a resize observer alone can miss growth while the frame is not being painted
+    let queued = false;
+    const soon = () => { if (!queued) { queued = true; setTimeout(() => { queued = false; send(); }, 60); } };
+    new ResizeObserver(soon).observe(document.body);
+    new MutationObserver(soon).observe(document.body, {childList: true, subtree: true, attributes: true});
+    addEventListener('load', send); addEventListener('resize', soon);
+    if (document.fonts) document.fonts.ready.then(send);
+    send();
+  });
+  const hello = () => parent.postMessage({wnaHello: 1}, '*');
+  hello(); addEventListener('load', hello);
+  document.querySelector('nav').addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (EMBED && a) { e.preventDefault(); goTo(document.getElementById(a.getAttribute('href').slice(1))); }
+  });
+}
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (x, d = 0) => x == null ? '–' : (100 * x).toFixed(d) + '%';
+const KIND = {lead:'Lead opinion', concur:'Concurring', concur_judgment:'Concurring in the judgment', dissent:'Dissenting',
+  concur_part_dissent_part:'Concurring in part, dissenting in part', concur_judgment_part_dissent_part:'Concurring in judgment in part, dissenting in part',
+  dissent_part:'Dissenting in part', separate:'Separate opinion', no_part:'Took no part'};
+const SHORTK = {lead:'lead', concur:'concurring', concur_judgment:'concurring in judgment', dissent:'dissent', concur_part_dissent_part:'concurring/dissenting in part',
+  concur_judgment_part_dissent_part:'in judgment/dissenting in part', dissent_part:'dissenting in part', separate:'separate', no_part:'no part'};
+const LABEL = {court:'Court', unanimous:'Court', opinion:'plurality', unassigned:'?'};
+const SOURCE = {syllabus:'Parsed from the syllabus joinder block.', opening:'Parsed from each opinion’s opening line (no joinder block in this text).', none:'No joinder text could be parsed.'};
+const OPCOL = ['var(--ink)', 'var(--red)', 'var(--faint)', 'var(--gold)'];
+const FEATURED = [['1991-117', 'Casey'], ['2005-069', 'Rapanos'], ['1977-147', 'Bakke'], ['2010-078', 'Freeman'], ['2003-087', 'Seibert'], ['2019-040', 'June Medical'], ['2011-077', 'NFIB'], ['2004-014', 'Booker']];
+let S, C, cur, lbAll = false;
+
+function opLabel(o, short) {
+  const who = o.authors.length > 2 ? o.authors[0] + ' et al.' : o.authors.join(' & ');
+  if (o.kind === 'lead') return (who || 'Lead') + (short ? '' : (o.ann ? ' (announced the judgment)' : ' (opinion of the Court)'));
+  return who + ', ' + (short ? SHORTK[o.kind] || o.kind : KIND[o.kind] || o.kind);
+}
+
+function renderGrid(c) {
+  const g = $('#grid'), m = c.matrix;
+  if (!m) { g.innerHTML = '<tbody><tr><td class="loading">No Part detail for this case.</td></tr></tbody>'; return; }
+  const maj = m.all.map(n => n * 2 > m.sitting);
+  const parts = m.parts.map(p => p === 'ALL' ? 'Whole' : p);
+  const head = '<thead><tr><th class="n"></th>' + parts.map((p, k) => `<th class="${maj[k] ? '' : 'short'}" scope="col">${esc(p)}</th>`).join('') + '</tr>'
+    + '<tr class="lab"><th></th>' + m.label.map(l => `<th>${esc(LABEL[l] || l)}</th>`).join('') + '</tr></thead>';
+  const body = '<tbody>' + m.justices.map((j, r) => `<tr><th class="n" scope="row">${esc(j)}</th>` + m.cells[r].map((v, k) =>
+    `<td class="${maj[k] ? '' : 'short'}"><div${v ? ` class="c-${esc(v)}"` : ''} title="${esc(j)}, Part ${esc(parts[k])}">${v === 'A' ? 'A' : ''}</div></td>`).join('') + '</tr>').join('') + '</tbody>';
+  const foot = '<tfoot><tr><th>Votes of ' + m.sitting + '</th>' + m.all.map((n, k) =>
+    `<td class="${maj[k] ? '' : 'short'}">${n}${m.firm[k] < n ? '<span class="mute" title="includes implied or self-reported joins">*</span>' : ''}</td>`).join('') + '</tr></tfoot>';
+  g.innerHTML = head + body + foot;
+  const short = maj.filter(x => !x).length, missing = m.inInventory.filter(x => !x).length && !(m.parts.length === 1 && m.parts[0] === 'ALL');
+  $('#gNote').textContent = (short ? `${short} of ${parts.length} Parts lack a majority of the ${m.sitting} justices sitting.` : `Every Part has a majority of the ${m.sitting} justices sitting.`)
+    + ' * counts implied or self-reported joins.' + (missing ? ' Some Parts are named in the joinder line but not found among the opinion’s headings.' : '');
+}
+
+function renderOps(c) {
+  $('#srcNote').textContent = (SOURCE[c.source] || '') + (c.era === 'older' ? ' Pre-1940 text: parsed but not validated.' : '');
+  $('#opList').innerHTML = c.ops.map(o => `<li><b>${esc(KIND[o.kind] || o.kind)}</b>${o.authors.length ? ' · ' + esc(o.authors.join(', ')) : ''}<q>${esc(o.text)}</q></li>`).join('');
+}
+
+function renderGoverns(c) {
+  const g = c.governs;
+  $('#gTitle').textContent = `Which ${c.name} opinion do later courts rely on?`;
+  if (!g || !g.n) { $('#gBars').innerHTML = '<p class="mute">No attributed citations for this case.</p>'; $('#gDots').innerHTML = ''; $('#gLeg').innerHTML = ''; return; }
+  const byI = Object.fromEntries(c.ops.map(o => [o.i, o]));
+  const ops = g.ops.filter(o => byI[o.i] && byI[o.i].kind !== 'no_part').sort((a, b) => (byI[b.i].kind === 'lead') - (byI[a.i].kind === 'lead') || b.share - a.share);
+  const shown = ops.filter((o, k) => k === 0 || o.share >= 0.04).slice(0, 4);
+  const col = Object.fromEntries(shown.map((o, k) => [o.i, OPCOL[k]]));
+  $('#gBars').innerHTML = ops.map(o => `<div class="row" style="--op:${col[o.i] || 'var(--mute)'}"><div class="lab">${esc(opLabel(byI[o.i], true))}</div>`
+    + `<div class="track"><div class="b1" style="width:${100 * o.share}%"></div><div class="b2" style="width:${100 * o.marksShare}%"></div></div>`
+    + `<div class="num">${pct(o.share)}<br><span class="mute">${g.marksN ? pct(o.marksShare) : '–'}</span></div></div>`).join('')
+    + `<p class="small mute" style="margin-top:8px">${g.n.toLocaleString()} citing opinions with an attributed citation; ${g.marksN} of them discuss <i>Marks</i> beside it.</p>`;
+  $('#gLeg').innerHTML = shown.map(o => `<span style="--op:${col[o.i]}"><i class="sw"></i>${esc(opLabel(byI[o.i], true))}</span>`).join('');
+  $('#gDots').innerHTML = g.circuits.map(r => `<div class="row${r.n < 20 ? ' thin' : ''}"><span class="small">${esc(r.c.replace('CA', '').replace('DC', 'D.C.'))}${r.c === 'CADC' ? '' : ' Cir.'}</span><div class="dline">`
+    + shown.map(o => r.s[o.i] != null ? `<i style="--op:${col[o.i]};left:${100 * r.s[o.i]}%" title="${esc(opLabel(byI[o.i], true))}: ${pct(r.s[o.i])}"></i>` : '').join('')
+    + `</div><span class="num mute">${r.n}</span></div>`).join('');
+}
+
+function renderCase(id, push) {
+  const c = C[id]; if (!c) return;
+  cur = id;
+  $('#cName').textContent = c.name;
+  $('#cCite').textContent = [c.cite, c.decided.slice(0, 4)].filter(Boolean).join(' · ');
+  const ck = {agrees:['ok', 'agrees with SCDB'], differs:['no', 'differs from SCDB: check the source lines'], none:['nc', 'no SCDB check']}[c.check];
+  $('#cCheck').innerHTML = `<span class="badge ${ck[0]}">${esc(ck[1])}</span>`;
+  renderGrid(c); renderOps(c); renderGoverns(c);
+  for (const b of document.querySelectorAll('#chips .chip')) b.setAttribute('aria-pressed', b.dataset.id === id);
+  $('#pickAll').value = [...$('#pickAll').options].some(o => o.value === id) ? id : '';
+  if (push && location.hash !== '#c-' + id) history.replaceState(null, '', '#c-' + id);
+}
+
+function renderStatic() {
+  const k = S.counts;
+  $('#fCases').textContent = k.analysed1940; $('#fNone').textContent = k.noMajority; $('#fSplit').textContent = k.split;
+  $('#hNo').textContent = Math.round(100 * k.noMajority / k.analysed1940) + '% of';
+  for (const b of document.querySelectorAll('#chips .chip')) b.hidden = !C[b.dataset.id];
+  const feat = new Set(FEATURED.map(f => f[0]));
+  const az = S.index.filter(r => !feat.has(r.id)).sort((a, b) => a.name.replace(/^the /i, '').localeCompare(b.name.replace(/^the /i, ''), 'en', {sensitivity: 'base'}) || a.year - b.year);
+  $('#pickAll').insertAdjacentHTML('beforeend', az.map(r => `<option value="${esc(r.id)}">${esc(r.name)} (${esc(r.cite || r.year)})</option>`).join(''));
+  $('#caselist').innerHTML = S.index.map(r => `<option value="${esc(r.name)} (${esc(r.cite || r.year)})"></option>`).join('');
+  $('#flags tbody').innerHTML = S.flags.map(f => `<tr data-id="${esc(f.id)}"><td><span class="nm">${esc(f.name)}</span><br><span class="small mute">${esc(f.cite)}</span></td>`
+    + `<td>${esc(f.rivalAuthors.join(', '))}, ${esc(SHORTK[f.rival] || f.rival)}</td><td class="r">${esc(f.low)} ${pct(f.lowShare)}<br><span class="small mute">n=${f.lowN}</span></td>`
+    + `<td class="r">${esc(f.high)} ${pct(f.highShare)}<br><span class="small mute">n=${f.highN}</span></td></tr>`).join('');
+  renderLb();
+  $('#acTotal').textContent = S.index.length; renderAc();
+  const ds = S.dredScott, Q = ds.questions, ST = ds.stance_codes;
+  const QL = {plea:'Plea open to review?', citizenship:'Can a free Black person be a citizen?', compromise:'Compromise within Congress’s power?', missouri_law:'Missouri law decides Scott’s status?', disposition:'Judgment'};
+  $('#ds').innerHTML = '<thead><tr><th class="n"></th>' + Q.map(q => `<th title="${esc(q.label)}">${esc(QL[q.id] || q.id)}</th>`).join('') + '</tr></thead><tbody>'
+    + ds.positions.map(p => `<tr class="${p.role === 'dissenting' ? 'dis' : ''}"><th class="n" scope="row">${esc(p.justice)}${p.role === 'dissenting' ? ' <span class="small">(dissent)</span>' : ''}</th>`
+      + Q.map(q => { const x = p[q.id]; return `<td><div class="s-${esc(x.stance)}" title="${esc(x.note || '')}">${esc(x.position)}<small>${esc(x.pages)}</small></div></td>`; }).join('') + '</tr>').join('') + '</tbody>';
+  const t = ds.tallies;
+  $('#dsTally').innerHTML = `<div><b>6–2</b><span class="mute small">against the Missouri Compromise (Nelson did not reach it)</span></div>`
+    + `<div><b>3 + 2</b><span class="mute small">against Black citizenship: three outright, two qualified; ${t.citizenship_no_unqualified.not_reached.length} did not reach it</span></div>`
+    + `<div><b>${t.plea_reviewable.yes.length}</b><span class="mute small">thought the jurisdiction plea was open to review, one a dissenter</span></div>`;
+  $('#dsKey').innerHTML = ['yes', 'no', 'qualified_no', 'not_reached', 'other'].map(s => `<span><i class="s-${s}" style="display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;${s === 'yes' ? 'background:var(--slate)' : s === 'no' ? 'background:var(--red)' : s === 'qualified_no' ? 'background:repeating-linear-gradient(135deg,var(--redw) 0 3px,transparent 3px 6px);outline:1px solid var(--red)' : s === 'other' ? 'outline:1px solid var(--ink)' : 'outline:1px dashed var(--mute)'}"></i>${esc(ST[s])}</span>`).join('');
+  $('#rules').innerHTML = [['B', 'text says a justice announced the judgment'], ['D', 'SCDB codes a “judgment of the Court”'], ['C', 'opinion of the Court only for some Parts'], ['A', 'typed as a plurality by CourtListener']]
+    .map(([r, l]) => `<div><b>${k.rules[r]}</b><span>${esc(l)}</span></div>`).join('') + `<div><b>${k.candidates}</b><span>cases in all (rules overlap)</span></div>`;
+  const dec = Object.entries(k.byDecade), mx = Math.max(...dec.map(d => d[1]));
+  $('#dec').innerHTML = dec.map(([y, n]) => `<div style="height:${100 * n / mx}%" title="${y}s: ${n} cases"></div>`).join('');
+  $('#decl').innerHTML = dec.map(([y]) => `<span>${y.endsWith('00') || y === '1940' || y === '2020' ? "’" + y.slice(2) : ''}</span>`).join('');
+  const v = S.validation, a = S.attribution;
+  $('#val').innerHTML = [[pct(v.leadParsed), 'lead opinion parsed'], [pct(v.authorPrecision), 'of our authors are SCDB writers'], [pct(v.authorRecall), 'of SCDB writers found'],
+    [pct(v.joins), `of ${v.joinsChecked.toLocaleString()} joins match SCDB`], [pct((a.pin + a.parenthetical) / a.total), `of ${(a.total / 1e6).toFixed(2)}M citations attributed to an opinion`]]
+    .map(([b, l]) => `<div><b>${b}</b><span>${esc(l)}</span></div>`).join('');
+}
+
+function renderLb() {
+  const rows = S.leaderboard.slice(0, lbAll ? 40 : 15), mx = Math.max(...S.leaderboard.map(r => r.rate));
+  $('#lb tbody').innerHTML = rows.map(r => `<tr data-id="${esc(r.id)}"><td class="r">${r.rank}</td><td><span class="nm">${esc(r.name)}</span><br><span class="small mute">${esc(r.cite || r.year)}${r.note ? ' · ' + esc(r.note) : ''}</span></td>`
+    + `<td class="r hide-s">${r.n.toLocaleString()}</td><td class="r">${r.hits}</td><td><div class="rbar" title="${pct(r.rate, 1)}; lower bound ${pct(r.lower, 1)}"><span style="width:${100 * r.rate / mx}%"></span><em style="left:${100 * r.lower / mx}%"></em></div><span class="small">${pct(r.rate, 1)}</span></td>`
+    + `<td class="r hide-s">${pct(r.nonLead)}</td></tr>`).join('');
+  $('#lbMore').textContent = lbAll ? 'Show top 15' : 'Show all 40';
+}
+
+const MAJ = {none:['No Part', 0], split:['Some Parts', 1], all:['Every Part', 2], na:['No grid', 3]};
+const CHK = {agrees:'agrees', differs:'differs', none:'–'};
+let ac = {k:'year', dir:-1, all:false};
+function renderAc() {
+  const q = $('#acQ').value.trim().toLowerCase(), mj = $('#acMaj').value, diff = $('#acDiff').checked;
+  const val = (r, k) => k === 'maj' ? MAJ[r.maj || 'na'][1] : k === 'name' ? r.name.toLowerCase() : r[k];
+  const rows = S.index.filter(r => (!q || (r.name + ' ' + r.cite + ' ' + r.year).toLowerCase().includes(q))
+      && (!mj || (r.maj || 'na') === mj) && (!diff || r.check === 'differs'))
+    .sort((a, b) => {
+      const x = val(a, ac.k), y = val(b, ac.k);
+      if (x == null || y == null) return (x == null) - (y == null);       // blanks last either way
+      return (x < y ? -1 : x > y ? 1 : 0) * ac.dir || b.year - a.year;
+    });
+  const show = ac.all ? rows : rows.slice(0, 25);
+  $('#acCount').textContent = `${rows.length} of ${S.index.length} cases` + (rows.length > show.length ? `, first ${show.length} shown` : '');
+  $('#ac tbody').innerHTML = show.map(r => { const m = r.maj || 'na';
+    return `<tr data-id="${esc(r.id)}"><td><span class="nm">${esc(r.name)}</span><br><span class="small mute">${esc(r.cite)}</span></td><td class="r">${r.year}</td>`
+    + `<td><span class="mj mj-${m}"><i></i>${MAJ[m][0]}</span></td><td class="r hide-s">${r.ops}</td><td class="r hide-s">${r.parts || '–'}</td>`
+    + `<td class="r">${r.n ? r.n.toLocaleString() : '–'}</td><td class="r">${r.rank ?? '–'}</td><td class="hide-s small${r.check === 'differs' ? '" style="color:var(--red)' : ''}">${CHK[r.check] || '–'}</td></tr>`; }).join('');
+  for (const th of document.querySelectorAll('#ac th')) {
+    const k = th.querySelector('button').dataset.k;
+    if (k === ac.k) th.setAttribute('aria-sort', ac.dir > 0 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort');
+  }
+  $('#acMore').hidden = rows.length <= 25;
+  $('#acMore').textContent = ac.all ? 'Show first 25' : `Show all ${rows.length}`;
+}
+
+function pick(id) { if (C[id]) { renderCase(id, true); goTo(document.getElementById('matrix')); } }
+function fromHash() { const h = location.hash.slice(1); return h.startsWith('c-') && C && C[h.slice(2)] ? h.slice(2) : null; }
+
+$('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b && C) renderCase(b.dataset.id, true); });
+$('#pickAll').addEventListener('change', e => { if (e.target.value) renderCase(e.target.value, true); });
+$('#ac thead').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.k;
+  ac.dir = ac.k === k ? -ac.dir : (k === 'name' || k === 'rank' || k === 'maj' ? 1 : -1); ac.k = k; renderAc();
+});
+for (const el of ['#acQ', '#acMaj', '#acDiff']) $(el).addEventListener('input', () => renderAc());
+$('#acMore').addEventListener('click', () => { ac.all = !ac.all; renderAc(); });
+for (const t of ['#flags', '#lb', '#ac']) $(t).addEventListener('click', e => { const r = e.target.closest('tr[data-id]'); if (r) pick(r.dataset.id); });
+$('#lbMore').addEventListener('click', () => { lbAll = !lbAll; renderLb(); });
+$('#q').addEventListener('change', e => {
+  const v = e.target.value.trim().toLowerCase(); if (!v) return;
+  const hit = S.index.find(r => `${r.name} (${r.cite || r.year})`.toLowerCase() === v) || S.index.find(r => (r.name + ' ' + r.cite + ' ' + r.year).toLowerCase().includes(v));
+  if (hit) { renderCase(hit.id, true); e.target.value = ''; }
+});
+addEventListener('hashchange', () => { const id = fromHash(); if (id && id !== cur) renderCase(id, false); });
+
+Promise.all([fetch('data/summary.json').then(r => r.json()), fetch('data/cases.json').then(r => r.json())])
+  .then(([s, c]) => { S = s; C = c; renderStatic(); renderCase(fromHash() || '1991-117', false); })
+  .catch(err => { $('#cName').textContent = 'The case data could not be loaded.'; $('#grid').innerHTML = `<tbody><tr><td class="loading">${esc(err.message)}</td></tr></tbody>`; });
+}
+</script>
+</body>
+</html>
